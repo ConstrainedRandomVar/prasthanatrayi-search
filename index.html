@@ -1,30 +1,36 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Sanskrit Search</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sanskrit Search</title>
+<script>/* theme = ONE site-wide choice (CLAUDE.md 9l): localStorage vv_theme light|dark|unset(match the computer), shared with the reading sites on this origin; applied before paint */
+(function(){try{var t=localStorage.getItem('vv_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <style>
- body{font-family:system-ui,sans-serif;margin:0;background:#faf9f7;color:#222}
+ :root{--bg:#faf9f7;--fg:#222;--panel:#fff;--line:#ddd;--line2:#e3e0da;--inbd:#bbb;--muted:#555;--meta:#7a6a55;--strong:#3a2f2a;--mark:#ffe08a;--hover:#fff6e0;--possbg:#fffdf5;--possbd:#f0d999;--accent:#b45309}
+ @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#16181c;--fg:#e6e6e6;--panel:#1f2227;--line:#3a3f47;--line2:#343840;--inbd:#4a505a;--muted:#bcc2cb;--meta:#c9b89f;--strong:#f1e6d6;--mark:#7a5d12;--hover:#2b2a22;--possbg:#22201a;--possbd:#6b5a2a;--accent:#f0a24a;color-scheme:dark}}
+ :root[data-theme=dark]{--bg:#16181c;--fg:#e6e6e6;--panel:#1f2227;--line:#3a3f47;--line2:#343840;--inbd:#4a505a;--muted:#bcc2cb;--meta:#c9b89f;--strong:#f1e6d6;--mark:#7a5d12;--hover:#2b2a22;--possbg:#22201a;--possbd:#6b5a2a;--accent:#f0a24a;color-scheme:dark}
+ body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--fg)}
  header{background:#3a2f2a;color:#fff;padding:12px 18px}
  header h1{margin:0;font-size:18px;font-weight:600}
  header small{opacity:.85;font-weight:400}
- .bar{padding:14px 18px;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:5}
+ .bar{padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
- #q{flex:1;min-width:240px;font-size:20px;padding:9px 12px;border:1px solid #bbb;border-radius:6px}
- select,input{font-size:15px;padding:7px;border:1px solid #bbb;border-radius:6px}
- label{font-size:12px;color:#555;display:block;margin-bottom:2px}
+ #q{flex:1;min-width:240px;font-size:20px;padding:9px 12px;border:1px solid var(--inbd);border-radius:6px;background:var(--panel);color:var(--fg)}
+ select,input{font-size:15px;padding:7px;border:1px solid var(--inbd);border-radius:6px;background:var(--panel);color:var(--fg)}
+ #tpBtn,#tpPanel .tpt button{font-size:15px;padding:7px;border:1px solid var(--inbd);border-radius:6px;background:var(--panel);color:var(--fg)}
+ label{font-size:12px;color:var(--muted);display:block;margin-bottom:2px}
  .f{display:flex;flex-direction:column}
  #filters{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
- #status{padding:8px 18px;color:#666;font-size:13px}
+ #status{padding:8px 18px;color:var(--muted);font-size:13px}
  #results{padding:0 18px 40px}
- .hit{background:#fff;border:1px solid #e3e0da;border-radius:8px;padding:10px 14px;margin:10px 0}
- .meta{font-size:12px;color:#7a6a55;margin-bottom:5px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
- .meta b{color:#3a2f2a}
+ .hit{background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:10px 14px;margin:10px 0}
+ .meta{font-size:12px;color:var(--meta);margin-bottom:5px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+ .meta b{color:var(--strong)}
  .snip{font-size:19px;line-height:1.75}
- .snip mark{background:#ffe08a;padding:0 2px}
+ .snip mark{background:var(--mark);color:inherit;padding:0 2px}
  .copy{font-size:12px;color:#217a3c;cursor:pointer;border:1px solid #bfe3c8;border-radius:4px;padding:1px 8px;background:#f2fbf5}
  .advaita{font-size:12px;color:#8a5a00;text-decoration:none;border:1px solid #f0d999;border-radius:4px;padding:1px 8px;background:#fff8e8}
  .advaita:hover{background:#fff0cc}
- .note{font-size:12px;color:#888;margin-top:8px}
- .hit.possible{border-color:#f0d999;background:#fffdf5}
+ .note{font-size:12px;color:var(--muted);margin-top:8px}
+ .hit.possible{border-color:var(--possbd);background:var(--possbg)}
  .possible-badge{font-size:11px;color:#b45309;border:1px solid #f0d999;border-radius:4px;padding:0 6px;background:#fff6e0}
- .toggle{display:flex;align-items:center;gap:5px;font-size:14px;color:#333;padding-bottom:7px}
+ .toggle{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--fg);padding-bottom:7px}
  .section-div{margin:18px 18px 6px;padding-top:10px;border-top:1px dashed #e0d3a8;font-size:13px;color:#b45309;font-weight:600}
  header{display:flex;align-items:center;gap:12px}
  header h1{flex:1}
@@ -34,25 +40,49 @@
  a.svadhyaya img{height:15px;width:auto;vertical-align:-3px;margin-right:3px} a.svadhyaya .bs{display:none} @media(max-width:640px){a.svadhyaya .bf{display:none}a.svadhyaya .bs{display:inline}}
  .lib{color:#fde68a;text-decoration:none;font-size:14px;border:1px solid rgba(253,230,138,.45);border-radius:6px;padding:3px 10px;white-space:nowrap}
  .lib:hover{background:rgba(253,230,138,.12)}
+ /* «Text» checklist (2026-12-06): grouped by base text, multi-select, forgiving filter (TEXT_GROUPS below) */
+ .tp{position:relative}
+ #tpBtn{min-width:12rem;max-width:22rem;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #tpBtn::after{content:" ▾";color:var(--meta)}
+ #tpBtn.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+ #tpPanel{position:absolute;left:0;top:100%;margin-top:3px;z-index:25;background:var(--panel);color:var(--fg);border:1px solid var(--inbd);border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.18);width:min(27rem,calc(100vw - 24px));display:flex;flex-direction:column;max-height:70vh}
+ #tpPanel[hidden]{display:none}
+ #tpPanel .tph{padding:8px 8px 6px;border-bottom:1px solid var(--line2);display:flex;flex-direction:column;gap:6px}
+ #tpFilter{width:100%;box-sizing:border-box;font-size:16px}
+ #tpPanel .tpt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--meta)}
+ #tpPanel .tpt button{font-size:12px;padding:3px 8px;cursor:pointer}
+ #tpPanel .tpt .sp{flex:1}
+ #tpList{overflow:auto;padding:4px 0 8px;overscroll-behavior:contain}
+ #tpList .tps{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);padding:10px 12px 2px;font-weight:600}
+ #tpList label{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--fg);margin:0;padding:4px 12px;cursor:pointer;line-height:1.3}
+ #tpList label:hover,#tpList label:focus-within{background:var(--hover)}
+ #tpList label input{margin:2px 0 0;flex:none;width:16px;height:16px;padding:0}
+ #tpList .tpg>label{font-weight:600}
+ #tpList .tpg>label.gh{cursor:default;color:var(--meta);padding-left:36px}
+ #tpList .tpg>label.gh:hover{background:none}
+ #tpList .tpl label{padding-left:34px}
+ #tpList .cnt{color:var(--meta);font-weight:400;font-size:12px;margin-left:auto;padding-left:8px;white-space:nowrap}
+ #tpList .none{padding:10px 12px;color:var(--muted);font-size:13px}
+ @media(max-width:640px){#tpBtn{min-width:0;max-width:70vw}#tpPanel{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:75vh}#tpList label{padding-top:7px;padding-bottom:7px}}
  /* search history dropdown (#4) — personal, stored only in this browser (vv-store.js) */
  #qwrap{position:relative;flex:1;min-width:240px;display:flex}
  #qwrap #q{flex:1;min-width:0}
- #hist{position:absolute;left:0;right:0;top:100%;margin-top:3px;background:#fff;border:1px solid #bbb;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:20;max-height:60vh;overflow:auto;display:none}
+ #hist{position:absolute;left:0;right:0;top:100%;margin-top:3px;background:var(--panel);border:1px solid var(--inbd);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.12);z-index:20;max-height:60vh;overflow:auto;display:none}
  #hist.open{display:block}
  #hist .hh{font-size:11px;color:#888;padding:6px 10px 2px;text-transform:uppercase;letter-spacing:.04em}
  #hist .hi{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;border-top:1px solid #f1ede6}
- #hist .hi.act,#hist .hi:hover{background:#fff6e0}
+ #hist .hi.act,#hist .hi:hover{background:var(--hover)}
  #hist .hq{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  #hist .hf{font-size:11px;color:#7a6a55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
  #hist .hb{border:0;background:none;cursor:pointer;color:#7a6a55;font-size:14px;padding:2px 5px;border-radius:4px}
  #hist .hb:hover{background:#f0e6d0;color:#3a2f2a}
  #hist .hclear{display:block;text-align:right;padding:6px 10px;font-size:12px;color:#b45309;cursor:pointer;border-top:1px solid #f1ede6}
  /* ☆ bookmark on a hit (#7) + its "add to collection" popover */
- .star{border:1px solid #e3e0da;background:#fff;border-radius:4px;cursor:pointer;font-size:14px;line-height:1;padding:2px 6px;color:#b45309}
+ .star{border:1px solid var(--line2);background:var(--panel);border-radius:4px;cursor:pointer;font-size:14px;line-height:1;padding:2px 6px;color:#b45309}
  .star.on{background:#fff6e0;border-color:#f0d999}
- .colpop{position:absolute;z-index:30;background:#fff;border:1px solid #bbb;border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.15);padding:10px 12px;min-width:240px;max-width:320px;font-size:13px}
- .colpop h4{margin:0 0 6px;font-size:13px;color:#3a2f2a}
- .colpop label{display:flex;gap:6px;align-items:center;font-size:13px;color:#333;margin:3px 0;cursor:pointer}
+ .colpop{position:absolute;z-index:30;background:var(--panel);border:1px solid var(--inbd);border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.15);padding:10px 12px;min-width:240px;max-width:320px;font-size:13px}
+ .colpop h4{margin:0 0 6px;font-size:13px;color:var(--strong)}
+ .colpop label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--fg);margin:3px 0;cursor:pointer}
  .colpop .cnew{display:flex;gap:6px;margin-top:6px}
  .colpop .cnew input{flex:1;font-size:13px;padding:4px 6px}
  .colpop .cnew button,.colpop .cfoot button{font-size:12px;padding:3px 8px;border:1px solid #bbb;border-radius:4px;background:#faf9f7;cursor:pointer}
@@ -64,7 +94,12 @@
  <div class="row">
    <div id="qwrap"><input id="q" placeholder="Smart sandhi-aware search — e.g. आत्मा एव (finds आत्मैव)" autofocus autocomplete="off"><div id="hist" role="listbox"></div></div>
    <button onclick="run(true)" style="font-size:16px;padding:9px 16px">Search</button>
-   <div class="f"><label>Text</label><select id="text"></select></div>
+   <div class="f tp" id="tp"><label id="tpLbl" for="tpBtn">Text</label><button type="button" id="tpBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tpPanel">All texts</button>
+     <div id="tpPanel" role="dialog" aria-label="Choose texts — none ticked = all texts" hidden>
+       <div class="tph"><input id="tpFilter" type="search" autocomplete="off" spellcheck="false" placeholder="filter: katha · gItA · कठ · anandagiri" aria-label="filter the list (ITRANS, IAST or Devanāgarī)" aria-controls="tpList">
+         <div class="tpt"><span id="tpCount" aria-live="polite"></span><span class="sp"></span><button type="button" data-act="shown" title="tick every layer the filter shows">tick shown</button><button type="button" data-act="clear" title="untick all = search all texts">clear</button><button type="button" data-act="done">done</button></div></div>
+       <div id="tpList" role="group" aria-labelledby="tpLbl"></div>
+     </div></div>
    <div class="f"><label>Texts</label><select id="group" title="prasthāna-trayī = the Upaniṣads, the Bhagavad Gītā and the Brahma-sūtras with Śaṅkara’s bhāṣya and the commentaries on it (Ānandagiri, the vārttikas, Bhāṣyārka-prakāśa, Nyāyanirṇaya …)">
       <option value="">all texts</option>
       <option value="prasthana">prasthāna-trayī (with Śaṅkara-bhāṣya)</option>
@@ -91,8 +126,8 @@
 <div id="status">loading…</div>
 <div id="results"></div>
 
-<script src="index_manifest.68caec6d93.js"></script>
-<script src="svadhyaya-refidx.3cf77890b1.js"></script>
+<script src="index_manifest.181cf74bb6.js"></script>
+<script src="svadhyaya-refidx.217d490042.js"></script>
 <script src="lib/sanskrit-search.js"></script>
 <script src="lib/sv-links.js"></script>
 <script src="vv-store.js"></script>
@@ -108,18 +143,206 @@ const SS=window.SanskritSearch;
 const MANI=window.SEARCH_MANIFEST||{texts:{},shards:[]};
 const IDX={texts:Object.assign({},MANI.texts),blocks:[]}, B=IDX.blocks;
 function norm(b){if(b._n===undefined){b._n=SS.normalize(b.s);b._nc=b._n.replace(/ /g,'');}return b;}   // _nc ≡ _n minus spaces — derive, don't normalize twice (perf 2026-10-17)
-const textSel=document.getElementById('text');
-textSel.innerHTML='<option value="">All texts</option>'+
- Object.entries(IDX.texts).map(([id,t])=>`<option value="${id}">${t.title}</option>`).join('');
-function curText(){return IDX.texts[textSel.value];}
-function buildFilters(){const t=curText(),cont=document.getElementById('filters');cont.innerHTML='';if(!t)return;
- for(const f of t.fields){let ctrl;
+// ===================== «Text» checklist — grouped by base text, multi-select (2026-12-06, Harsha) =====================
+// TEXT_GROUPS is the ONE table that names and orders the menu: sections (s) → base-text groups (g, + Devanāgarī/ITRANS aliases
+// `a` for the filter) → layers [index id, name] or [index id + ':' + section, name] — a "virtual layer" = one SECTION of a
+// mixed index (the old combined Gītā entry 'bg-bhashya' is shown as its mūla / bhāṣya / Bhāṣyārka / Anubhūtisvarūpa layers;
+// the index itself is unchanged, so sv-links, the scan viewer, blockCats, corpus-chat and vv-insearch keep working).
+// A layer whose index is absent is skipped, an empty group too (Kaivalya: placeholder ids until it is indexed — add/rename
+// the row when it lands). An index NOT listed here still appears, under «Other works» with its own title (never vanishes).
+// Layer names are TEXT-FIRST: the row shows "<group> · <layer>"; a one-layer group is a single row named by `n` (or the group).
+const TEXT_GROUPS=[
+ {s:'Upaniṣads',groups:[
+  {g:'Īśā',a:'ईशावास्य ईशोपनिषत् isha isa ishavasya',L:[['isha-bhashya','bhāṣya'],['anandagiri-isha','Ānandagiri'],['maniprabha-isha','Maṇiprabhā']]},
+  {g:'Kena',a:'केनोपनिषत् kena',L:[['kena-pada-bhashya','pada-bhāṣya'],['anandagiri-kena-pada','Ānandagiri (pada-bhāṣya)'],['kena-vakya-bhashya','vākya-bhāṣya'],['anandagiri-kena-vakya','Ānandagiri (vākya-bhāṣya)'],['maniprabha-kena','Maṇiprabhā']]},
+  {g:'Kaṭha',a:'कठोपनिषत् काठक katha kathaka',L:[['katha-bhashya','bhāṣya'],['anandagiri-katha','Ānandagiri'],['maniprabha-katha','Maṇiprabhā']]},
+  {g:'Praśna',a:'प्रश्नोपनिषत् prashna prasna',L:[['prashna-bhashya','bhāṣya'],['anandagiri-prashna','Ānandagiri'],['maniprabha-prashna','Maṇiprabhā']]},
+  {g:'Muṇḍaka',a:'मुण्डकोपनिषत् mundaka',L:[['mundaka-bhashya','bhāṣya'],['anandagiri-mundaka','Ānandagiri'],['maniprabha-mundaka','Maṇiprabhā']]},
+  {g:'Māṇḍūkya',a:'माण्डूक्योपनिषत् गौडपादकारिका mandukya gaudapada karika',L:[['mandukya-bhashya','bhāṣya (with Gauḍapāda-kārikā)'],['anandagiri-mandukya','Ānandagiri'],['maniprabha-mandukya','Maṇiprabhā']]},
+  {g:'Taittirīya',a:'तैत्तिरीयोपनिषत् taittiriya taittiriiya',L:[['taittiriya-bhashya','bhāṣya'],['anandagiri-taittiriya','Ānandagiri'],['vanamala-taittiriya','Vanamālā'],['taittiriya-vartika','vārttika (Sureśvara)'],['maniprabha-taittiriya','Maṇiprabhā']]},
+  {g:'Aitareya',a:'ऐतरेयोपनिषत् aitareya',L:[['aitareya-bhashya','bhāṣya'],['anandagiri-aitareya','Ānandagiri'],['maniprabha-aitareya','Maṇiprabhā']]},
+  {g:'Chāndogya',a:'छान्दोग्योपनिषत् chandogya chhandogya',L:[['chandogya-bhashya','bhāṣya'],['anandagiri-chandogya','Ānandagiri'],['abhinava-chandogya','Abhinava-nārāyaṇīyā (ch. 6–8)'],['mitakshara-chandogya','Mitākṣarā']]},
+  {g:'Bṛhadāraṇyaka',a:'बृहदारण्यकोपनिषत् brihadaranyaka brhadaranyaka brha',L:[['brihad-bhashya','bhāṣya'],['anandagiri-brihad','Ānandagiri'],['brihad-vartika','vārttika (Sureśvara)'],['brihad-vartika-tika','Śāstraprakāśikā (Ānandagiri on the vārttika)'],['brihadaranyaka-vartika-sara','Vārttika-sāra (Vidyāraṇya) · Laghusaṅgraha'],['mitakshara-brihad','Mitākṣarā']]},
+  {g:'Śvetāśvatara',a:'श्वेताश्वतरोपनिषत् shvetashvatara svetasvatara',L:[['shvetashvatara-bhashya','bhāṣya']]},
+  {g:'Kaivalya',a:'कैवल्योपनिषत् kaivalya',L:[['kaivalya','mūla'],['dipika-kaivalya','Dīpikā (Śaṅkarānanda)']]},
+ ]},
+ {s:'Bhagavad-gītā',groups:[
+  {g:'Gītā',a:'भगवद्गीता गीता bhagavadgita bhagavad gita',L:[['bg-bhashya:mula','mūla'],['bg-bhashya:bhashya','bhāṣya'],['anandagiri-gita','Ānandagiri'],
+    ['bg-bhashya:bhashyarka','Bhāṣyārka'],['bg-bhashya:anubhuti','Anubhūtisvarūpa-ṭippaṇa'],['sridhari-gita','Śrīdharī'],['madhusudani-gita','Madhusūdanī'],
+    ['nilakanthi-gita','Nīlakaṇṭhī'],['shankaranandi-gita','Śaṅkarānandī'],['dhanapati-gita','Dhanapati (Bhāṣyotkarṣa-dīpikā)']]},
+ ]},
+ {s:'Brahma-sūtra',groups:[
+  {g:'Brahma-sūtra',a:'ब्रह्मसूत्र brahmasutra brahma sutra vedanta sutra',L:[['brahmasutra-bhashya','bhāṣya'],['ratnaprabha','Ratnaprabhā'],['purnanandi','Pūrṇānandī (on the Ratnaprabhā, 1.1.1–4)'],['nyayanirnaya','Nyāyanirṇaya (Ānandagiri)'],['brahmatattvaprakashika','Brahmatattvaprakāśikā (Sadāśivendra)'],['vaiyasika-nyayamala','Vaiyāsika-nyāya-mālā']]},
+ ]},
+ {s:'Prakaraṇas',groups:[
+  {g:'Upadeśasāhasrī',a:'उपदेशसाहस्री upadeshasahasri',L:[['upadeshasahasri','Upadeśasāhasrī (with Ānandagiri-ṭīkā)']]},
+  {g:'Vivekacūḍāmaṇi',a:'विवेकचूडामणि vivekachudamani vivekacudamani',L:[['vivekacudamani','Vivekacūḍāmaṇi (with Candraśekhara Bhāratī’s vyākhyā)']]},
+  {g:'Ātmabodha',a:'आत्मबोध atmabodha',L:[['atmabodha','Ātmabodha (with Padmapāda’s ṭīkā)']]},
+  {g:'Śatashlokī',a:'शतश्लोकी shatashloki',L:[['shatashloki','Śatashlokī']]},
+  {g:'Dakṣiṇāmūrti-stotra',a:'दक्षिणामूर्तिस्तोत्र मानसोल्लास dakshinamurti manasollasa',L:[['dakshinamurti-stotra','Dakṣiṇāmūrti-stotra (Mānasollāsa & Tattvasudhā)']]},
+  {g:'Hastāmalakīya',a:'हस्तामलकीय hastamalakiya',L:[['hastamalakiya-bhashya','Hastāmalakīya (with bhāṣya)']]},
+  {g:'Sarva-vedānta-siddhānta-sāra-saṅgraha',a:'सर्ववेदान्तसिद्धान्तसारसङ्ग्रह sarvavedantasiddhantasarasangraha',L:[['sarvavedantasiddhantasarasangraha','Sarva-vedānta-siddhānta-sāra-saṅgraha']]},
+  {g:'Naiṣkarmyasiddhi',a:'नैष्कर्म्यसिद्धि naishkarmyasiddhi',L:[['naishkarmyasiddhi','Naiṣkarmyasiddhi (Sureśvara)']]},
+  {g:'Dṛg-dṛśya-viveka',a:'दृग्दृश्यविवेक drigdrishyaviveka drg drsya',L:[['drigdrishyaviveka','Dṛg-dṛśya-viveka (with Vākyasudhā-ṭīkā)']]},
+  {g:'Pañcadaśī',a:'पञ्चदशी panchadashi pancadasi',L:[['panchadashi-ramkrishna','mūla'],['panchadashi-modak-tika','Rāmakṛṣṇa’s Pada-dīpikā (Moḍak ed.)']]},
+  {g:'Vedāntasāra',a:'वेदान्तसार vedantasara',L:[['vedantasara','Vedāntasāra (Subodhinī & Vidvanmanorañjanī)']]},
+  {g:'Siddhāntabindu',a:'सिद्धान्तबिन्दु siddhantabindu',L:[['siddhantabindu','Siddhāntabindu (Madhusūdana)']]},
+  {g:'Advaita-makaranda',a:'अद्वैतमकरन्द advaitamakaranda',L:[['advaita-makaranda','Advaita-makaranda (with Rasābhivyañjikā)']]},
+  {g:'Vicārasāgara',a:'विचारसागर vicharasagara',L:[['vicharasagara','Vicārasāgara (Niścaladāsa)']]},
+  {g:'Upadeśa Sāram',a:'उपदेशसार upadesha saram upadeshasaram',L:[['upadesha-saram','Upadeśa Sāram (with Gaṇapati Muni’s bhāṣya)']]},
+  {g:'Saddarśanam',a:'सद्दर्शनम् saddarshanam',L:[['saddarshanam','Saddarśanam (with Kapālī Śāstrī’s bhāṣya)']]},
+  {g:'Ramaṇa Gītā',a:'रमणगीता ramanagita ramana gita',L:[['ramanagita','Ramaṇa Gītā (with Kapālī Śāstrī’s Prakāśa)']]},
+ ]},
+ {s:'Other works',groups:[
+  {g:'Anubhūti-prakāśa',a:'अनुभूतिप्रकाश anubhutiprakasha',L:[['anubhutiprakasha','Anubhūti-prakāśa (Vidyāraṇya) — verse exposition of the Upaniṣads']]},
+  {g:'Gita and Upanishads',a:'vrk kalyanasundara',L:[['vrk-gita-upanishads','Gita and Upanishads (V. R. Kalyanasundara Sastri) — passages']]},
+ ]},
+];
+// ---- forgiving filter key (reuses lib/sanskrit-search.js: toDeva = ITRANS/IAST → Devanāgarī, normalize = orthography) and then
+// folds what a casual typist doesn't distinguish: vowel length, retroflex/dental, ś/ṣ/s, aspiration, ṛ = ri, nasals — so "katha" "kaTha"
+// "कठ" → one key, "shridhari" = "sridhari" = "Śrīdharī", "gita" = "गीता".
+const TP_FOLD={'ा':'','ी':'ि','ू':'ु','आ':'अ','ई':'इ','ऊ':'उ','ॠ':'रि','ट':'त','ठ':'त','ड':'द','ढ':'द','ण':'न','थ':'त','ध':'द','ख':'क','घ':'ग','छ':'च','झ':'ज','फ':'प','भ':'ब','श':'स','ष':'स','ृ':'्रि','ॄ':'्रि','ऋ':'रि','ं':'न','ः':'','ँ':'न'};
+function tpKey(x){   // → [key, number of Latin letters the transliteration could not place]
+ // toDeva leaves a string with ANY Devanāgarī untouched → convert each Latin run on its own ("Ramaṇa Gītā रमणगीता ramanagita")
+ let left=0;const d=String(x||'').split(/([\u0900-\u097F][\u0900-\u097F\s]*)/).map(r=>{const t=SS.toDeva(r);left+=(t.match(/[A-Za-z]/g)||[]).length;return SS.normalize(t).replace(/ /g,'|');}).join('|');   // '|' = word boundary: a match never spans two words (stotra|mānasollāsa ≠ "ramana")
+ let o='';for(const ch of d){const f=TP_FOLD[ch];o+=f===undefined?ch:f;}
+ return [o.replace(/्/g,'').replace(/([क-ह])\1+/g,'$1'),left];}   // + doubled consonants (vārttika = vartika)
+// ITRANS is case-phonemic (kaTha) but a capitalised "Katha" must work too: read it as typed AND lower-cased, keep the reading(s)
+// that leave the fewest Latin letters unplaced (as typed, "K" is no ITRANS letter)
+function tpKeys(x){const s=String(x||'').normalize('NFC'),R=[s,s.toLowerCase()].map(tpKey),m=Math.min(...R.map(r=>r[1]));
+ return [...new Set(R.filter(r=>r[1]===m).map(r=>r[0]))].filter(k=>k.replace(/\|/g,''));}
+// ---- the menu model, built from the indexes actually present ----
+let TP={layers:[],byKey:new Map(),groups:[],ids:''};
+const TP_SEL=new Set();   // ticked layer keys; empty = all texts
+let TP_WANT=null;          // the restored state's t, re-applied once the texts arrive (file:// bundle: no manifest at load)
+function tpBuild(){
+ const have=IDX.texts, ids=Object.keys(have).sort().join('|'); if(ids===TP.ids)return false;
+ const layers=[],byKey=new Map(),groups=[],seen=new Set();
+ const addG=(sec,g,L)=>{const G={s:sec,g:g.g,a:g.a||'',layers:[]};
+   for(const [k,n] of L){const [id,sc]=k.split(':');if(!have[id])continue;if(sc&&!(((have[id].fields||[]).find(f=>f.k==='section')||{}).values||{})[sc])continue;
+     const lay={key:k,id,sec:sc||null,name:n,full:(L.length===1&&n.indexOf(g.g)===0)?n:g.g+' · '+n,G};   // text-first: "Kaṭha · Ānandagiri"; a one-layer work already named by its title
+     G.layers.push(lay);layers.push(lay);byKey.set(k,lay);seen.add(id);}
+   if(G.layers.length)groups.push(G);};
+ for(const S of TEXT_GROUPS)for(const g of S.groups)addG(S.s,g,g.L);
+ // anything not in the table: «Other works», its own title — a new index must never vanish from the menu
+ for(const id of Object.keys(have))if(!seen.has(id)){const t=have[id].title||id;addG('Other works',{g:t.replace(/\s*\([^()]*\)\s*$/,'').trim()||id},[[id,t]]);}
+ for(const G of groups){G.keys=tpKeys(G.g+' '+G.a);for(const l of G.layers)l.keys=tpKeys(l.name+(l.full!==l.name?' '+l.full:''));}
+ TP={layers,byKey,groups,ids};
+ for(const k of [...TP_SEL])if(!byKey.has(k))TP_SEL.delete(k);
+ return true;
+}
+// ONE Gītā Ānandagiri (Harsha, 2026-12-06): bg-bhashya's own `anandagiri` section (the Dakshinamurti Math print's page blocks) is the
+// same text as anandagiri-gita (advaitaśārada = the reading lane's ṭīkā), which now carries the passages AS had dropped (supplied from
+// that print: tika-text-additions.json gita). So the print copy's blocks are left out of search (no duplicate hits); the index file is
+// unchanged. Old links that meant the combined Gītā entry are mapped: t=bg-bhashya → its layers + anandagiri-gita (it used to contain
+// the Ānandagiri); t=bg-bhashya + f.section=anandagiri → anandagiri-gita.
+const RETIRED_SECTIONS={'bg-bhashya':'anandagiri'};
+function retired(b){return RETIRED_SECTIONS[b.t]!==undefined&&b.c.section===RETIRED_SECTIONS[b.t];}
+function tpLegacy(st){const t=Array.isArray(st.t)?st.t:String(st.t||'').split(',').map(x=>x.trim()).filter(Boolean);
+ if(!t.includes('bg-bhashya'))return st;
+ const f={...(st.f||{})},sec=f.section;
+ if(sec==='anandagiri'){delete f.section;return {...st,t:t.map(x=>x==='bg-bhashya'?'anandagiri-gita':x),f};}
+ if(sec)return st;
+ return t.includes('anandagiri-gita')?st:{...st,t:[...t,'anandagiri-gita']};}
+// a stored/URL text value → layer keys: a whole index that the menu shows as virtual layers (old ?t=bg-bhashya) → all of them
+function tpExpand(v){const out=[];for(const x of (Array.isArray(v)?v:String(v||'').split(',')).map(s=>String(s).trim()).filter(Boolean)){
+ if(TP.byKey.has(x)){out.push(x);continue;}
+ const parts=TP.layers.filter(l=>l.id===x);for(const l of parts)out.push(l.key);}
+ return out;}
+// selection → {idsWhole:Set, idsSec:Map(id→Set(section))} for passFilters; null = no restriction
+let TP_MATCH=null;
+function tpCompile(){if(!TP_SEL.size){TP_MATCH=null;return;}
+ const m=new Map();for(const k of TP_SEL){const l=TP.byKey.get(k);if(!l)continue;if(!l.sec){m.set(l.id,true);continue;}const cur=m.get(l.id);if(cur===true)continue;(cur||m.set(l.id,new Set()).get(l.id)).add(l.sec);}
+ // every section of an index ticked = the whole index (its blocks with no/other section stay in)
+ for(const [id,v] of m)if(v!==true){const all=TP.layers.filter(l=>l.id===id);if(all.length&&all.every(l=>l.sec&&v.has(l.sec)))m.set(id,true);}
+ TP_MATCH=m;}
+function tpPass(b){if(!TP_MATCH)return true;const v=TP_MATCH.get(b.t);return v===true||(!!v&&v.has(b.c.section));}
+function tpSelIds(){return TP_MATCH?[...TP_MATCH.keys()]:[];}
+function tpSelLayers(){return TP.layers.filter(l=>TP_SEL.has(l.key));}
+// the layer a block belongs to (result line + bookmark title): the menu's text-first name
+function tpLayerOf(b){return TP.byKey.get(b.t+':'+b.c.section)||TP.byKey.get(b.t)||null;}
+// ---- the panel ----
+const tpBtn=document.getElementById('tpBtn'),tpPanel=document.getElementById('tpPanel'),tpFilter=document.getElementById('tpFilter'),tpList=document.getElementById('tpList');
+function tpSummary(){
+ const sel=tpSelLayers();tpBtn.classList.toggle('on',sel.length>0);
+ if(!sel.length){tpBtn.textContent='All texts';tpBtn.title='search all texts — click to choose';return;}
+ const full=TP.groups.filter(G=>G.layers.length>1&&G.layers.every(l=>TP_SEL.has(l.key)));
+ const rest=sel.filter(l=>!full.includes(l.G));
+ const bits=full.map(G=>G.g+' (all)').concat(rest.map(l=>l.full));
+ tpBtn.textContent=bits.length<=2?bits.join(' + '):bits[0]+' + '+(bits.length-1)+' more';
+ tpBtn.title=sel.map(l=>l.full).join('\n');
+}
+function tpRender(){
+ const q=tpFilter.value.trim(),qk=q?[...new Set(tpKeys(q).map(k=>k.replace(/\|/g,'')))]:[];   // the typed query ignores its own spaces ("brahma sutra" = "brahmasutra")
+ const hit=keys=>qk.some(k=>keys.some(x=>x.includes(k)));
+ let html='',curS=null,shown=0;
+ TP.groups.forEach((G,gi)=>{
+   const gHit=!q||hit(G.keys);const L=gHit?G.layers:G.layers.filter(l=>hit(l.keys));if(!L.length)return;
+   if(G.s!==curS){curS=G.s;html+=`<div class="tps" role="presentation">${esc(G.s)}</div>`;}
+   const on=G.layers.filter(l=>TP_SEL.has(l.key)).length;
+   if(G.layers.length===1){const l=G.layers[0];shown++;
+     html+=`<div class="tpg"><label><input type="checkbox" data-k="${esc(l.key)}"${TP_SEL.has(l.key)?' checked':''}> <span>${esc(l.full)}</span></label></div>`;return;}
+   // the group's box ticks ALL its layers (tri-state) — shown only when the whole group is listed; when the filter matched only some
+   // of its layers the heading is plain text, so one tick can't reach layers the reader doesn't see
+   const head=L.length===G.layers.length?`<label><input type="checkbox" data-g="${gi}"${on===G.layers.length?' checked':''} aria-label="${esc(G.g)} — all ${G.layers.length} layers"> <span>${esc(G.g)}</span><span class="cnt">${on?on+' / ':''}${G.layers.length}</span></label>`
+     :`<label class="gh" aria-hidden="true"><span>${esc(G.g)}</span><span class="cnt">${on?on+' / ':''}${G.layers.length}</span></label>`;
+   html+=`<div class="tpg" role="group" aria-label="${esc(G.g)}">${head}<div class="tpl">`+
+     L.map(l=>{shown++;return `<label><input type="checkbox" data-k="${esc(l.key)}"${TP_SEL.has(l.key)?' checked':''}> <span>${esc(l.full)}</span></label>`;}).join('')+`</div></div>`;
+ });
+ tpList.innerHTML=html||`<div class="none">nothing matches “${esc(q)}”</div>`;
+ tpList.querySelectorAll('input[data-g]').forEach(el=>{const G=TP.groups[+el.dataset.g],on=G.layers.filter(l=>TP_SEL.has(l.key)).length;el.indeterminate=on>0&&on<G.layers.length;});
+ document.getElementById('tpCount').textContent=(TP_SEL.size?TP_SEL.size+' ticked':'none ticked = all texts')+(q?` · ${shown} shown`:'');
+}
+let tpRunT=null;
+function tpChanged(){TP_WANT=null;tpCompile();tpSummary();tpRender();buildFilters();clearTimeout(tpRunT);tpRunT=setTimeout(run,250);}
+tpList.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.k){el.checked?TP_SEL.add(el.dataset.k):TP_SEL.delete(el.dataset.k);}
+ else if(el.dataset.g!=null){const G=TP.groups[+el.dataset.g],all=G.layers.every(l=>TP_SEL.has(l.key));for(const l of G.layers)all?TP_SEL.delete(l.key):TP_SEL.add(l.key);}
+ const keep=el.dataset.k?`[data-k="${CSS.escape(el.dataset.k)}"]`:`[data-g="${el.dataset.g}"]`;
+ tpChanged();const again=tpList.querySelector('input'+keep);if(again)again.focus();});
+tpPanel.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.act;if(!a)return;
+ if(a==='clear'){TP_SEL.clear();tpChanged();tpFilter.focus();}
+ else if(a==='shown'){tpList.querySelectorAll('input[data-k]').forEach(el=>TP_SEL.add(el.dataset.k));tpChanged();}
+ else if(a==='done')tpClose(true);});
+function tpOpen(){tpBuild();tpRender();tpPanel.hidden=false;tpBtn.setAttribute('aria-expanded','true');tpFilter.focus();tpFilter.select();}
+function tpClose(focusBtn){if(tpPanel.hidden)return;tpPanel.hidden=true;tpBtn.setAttribute('aria-expanded','false');if(focusBtn)tpBtn.focus();}
+tpBtn.addEventListener('click',()=>tpPanel.hidden?tpOpen():tpClose(false));
+tpFilter.addEventListener('input',tpRender);
+document.addEventListener('mousedown',e=>{if(!tpPanel.hidden&&!e.target.closest('#tp'))tpClose(false);});
+// keyboard: ↓/↑ move through the visible boxes (from the filter too), Space ticks (native), Esc closes back to the button,
+// Enter in the filter ticks the only match (or closes when the filter is empty)
+tpPanel.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();tpClose(true);return;}
+ const boxes=[...tpList.querySelectorAll('input')],i=boxes.indexOf(document.activeElement);
+ if(e.key==='ArrowDown'){e.preventDefault();(boxes[i+1]||boxes[0]||tpFilter).focus();}
+ else if(e.key==='ArrowUp'){e.preventDefault();(i<=0?tpFilter:boxes[i-1]).focus();}
+ else if(e.key==='Enter'&&document.activeElement===tpFilter){e.preventDefault();const ks=tpList.querySelectorAll('input[data-k]');
+   if(!tpFilter.value.trim())tpClose(true);else if(ks.length===1){ks[0].click();}else if(boxes[0])boxes[0].focus();}
+ else if(e.key==='Enter'&&i>=0){e.preventDefault();boxes[i].click();}
+});
+tpBuild();tpSummary();
+// ---- per-text field filters: shown when the selection is ONE index (all its fields; a virtual-layer pick hides the 'section'
+// field — the pick already is a section). Several indexes: only the fields they ALL have (same key; numbers int/vrange alike;
+// an enum's choices merged), e.g. Chapter / Verse across Gītā commentaries. Each block is tested with its own index's field.
+function selFields(){const ids=tpSelIds();if(!ids.length)return [];
+ const T=ids.map(id=>IDX.texts[id]).filter(Boolean);if(!T.length)return [];
+ const kind=f=>f.type==='enum'?'enum':f.type==='str'?'str':'num';
+ const virt=tpSelLayers().some(l=>l.sec)&&!(ids.length===1&&TP_MATCH.get(ids[0])===true);
+ const out=[];
+ for(const f of T[0].fields){if(virt&&f.k==='section')continue;
+   const others=T.slice(1).map(t=>(t.fields||[]).find(x=>x.k===f.k&&kind(x)===kind(f)));if(others.some(x=>!x))continue;
+   if(kind(f)==='enum'){const values=Object.assign({},f.values);for(const o of others)Object.assign(values,o.values);
+     if(f.k==='section')for(const id of ids)if(RETIRED_SECTIONS[id]!==undefined)delete values[RETIRED_SECTIONS[id]];   // no choice that can only give 0 hits
+     out.push({...f,values});}
+   else out.push(f);}
+ return out;}
+function buildFilters(){const cont=document.getElementById('filters'),keep={};cont.querySelectorAll('[data-k]').forEach(el=>{if(el.value!=='')keep[el.dataset.k]=el.value;});cont.innerHTML='';
+ for(const f of selFields()){let ctrl;
    if(f.type==='enum')ctrl=`<select data-k="${f.k}"><option value="">any</option>`+
      Object.entries(f.values).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')+`</select>`;
    else ctrl=`<input data-k="${f.k}" type="${f.type==='str'?'text':'number'}" placeholder="any" style="width:95px">`;
    cont.innerHTML+=`<div class="f"><label>${fieldLabel(f)}</label>${ctrl}</div>`;}
- cont.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('change',run));}
-textSel.onchange=()=>{buildFilters();run();};
+ cont.querySelectorAll('[data-k]').forEach(el=>{if(keep[el.dataset.k]!=null&&(el.tagName!=='SELECT'||el.querySelector(`option[value="${CSS.escape(keep[el.dataset.k])}"]`)))el.value=keep[el.dataset.k];el.addEventListener('change',run);});}
 document.getElementById('category').onchange=run;
 document.getElementById('group').onchange=run;
 document.getElementById('mode').onchange=run;
@@ -128,8 +351,8 @@ document.getElementById('showPossible').onchange=run;
   se.onchange=()=>{ try{ localStorage.setItem('vv_search_ext', se.checked?'1':'0'); }catch(e){} run(); }; }
 document.getElementById('q').addEventListener('input',e=>{document.getElementById('prev').textContent=SS.toDeva(e.target.value);});
 document.getElementById('q').addEventListener('keydown',onQKey);
-// Two corpus-wide filters, orthogonal to the per-text "Text" dropdown (which exposes each text's OWN section field once that
-// one text is selected) — split 2026-10-17 (Harsha), they were one "Category" list mixing both questions:
+// Two corpus-wide filters, orthogonal to the «Text» checklist (which exposes each text's OWN fields once ONE index is ticked,
+// the fields they share when several are) — split 2026-10-17 (Harsha), they were one "Category" list mixing both questions:
 //   Texts (#group): prasthāna-trayī (with Śaṅkara-bhāṣya — PRASTHANA_TEXTS + every anandagiri-*) · prakaraṇas · vārtikas ·
 //                   other bhāṣyas (today Madhusūdana/Śrīdhara/Nīlakaṇṭha on the Gītā) · monographs
 //   Layer (#category, URL `cat`): mūlam · bhāṣyam · mūlam + bhāṣyam · ṭīkās. "ṭīkās" = the anandagiri-* texts, bg-bhashya's
@@ -149,11 +372,11 @@ const SELF_TIKA_TEXTS=new Set(['brihad-vartika-tika','vaiyasika-nyayamala','nyay
 // it — every anandagiri-* text, the vārttikas (+ vārtikasāra, Śāstraprakāśikā), Nyāyanirṇaya, the Vaiyāsika-nyāya-mālā; bg-bhashya
 // carries the Gītā mūla + Bhāṣyārka-prakāśa + Anubhūtisvarūpa. NOT Madhusūdana/Śrīdhara/Nīlakaṇṭha (→ "other bhāṣyas").
 const PRASTHANA_TEXTS=new Set(['isha-bhashya','kena-pada-bhashya','kena-vakya-bhashya','katha-bhashya','prashna-bhashya','mundaka-bhashya',
- 'mandukya-bhashya','taittiriya-bhashya','aitareya-bhashya','chandogya-bhashya','brihad-bhashya','bg-bhashya','brahmasutra-bhashya','shvetashvatara-bhashya',
+ 'mandukya-bhashya','taittiriya-bhashya','aitareya-bhashya','chandogya-bhashya','brihad-bhashya','bg-bhashya','brahmasutra-bhashya','shvetashvatara-bhashya','kaivalya',
  'brihad-vartika','taittiriya-vartika','brihadaranyaka-vartika-sara','brihad-vartika-tika','nyayanirnaya','vaiyasika-nyayamala','vanamala-taittiriya','abhinava-chandogya','ratnaprabha','purnanandi']);
 // Maṇiprabhā (8 Upaniṣads) + Mitākṣarā (Chāndogya, Bṛhad): commentaries on the Upaniṣad itself, not on Śaṅkara (2026-11-07) — like Śrīdhara on
 // the Gītā → layer bhāṣyam, group 'other bhāṣyas'
-const UP_VERSE_TEXTS=new Set(['maniprabha-isha','maniprabha-kena','maniprabha-katha','maniprabha-prashna','maniprabha-mundaka','maniprabha-mandukya','maniprabha-taittiriya','maniprabha-aitareya','mitakshara-chandogya','mitakshara-brihad']);
+const UP_VERSE_TEXTS=new Set(['maniprabha-isha','maniprabha-kena','maniprabha-katha','maniprabha-prashna','maniprabha-mundaka','maniprabha-mandukya','maniprabha-taittiriya','maniprabha-aitareya','mitakshara-chandogya','mitakshara-brihad','dipika-kaivalya']);
 // Monographs (निबन्धाः, the svādhyāya group of the same name): modern studies whose Sanskrit quotations are indexed.
 const NIBANDHA_TEXTS=new Set(['vrk-gita-upanishads']);
 // svādhyāya cross-link: search text-id → the academy reading-view page ("<out>.html"). A result for one of
@@ -233,21 +456,24 @@ function blockCats(b){
 // The per-text 'section' field is shown as "Layer" (mūla / bhāṣya / ṭīkā / vyākhyā) — the second-level filter
 // under a chosen text (e.g. Vivekacūḍāmaṇi → Mūla / Vyākhyā).
 function fieldLabel(f){return f.k==='section'?'Layer':f.label;}
-function passFilters(b){if(textSel.value&&b.t!==textSel.value)return false;
+function passFilters(b){if(!tpPass(b))return false;
  const catSel=document.getElementById('category').value,grpSel=document.getElementById('group').value;
  if(catSel||grpSel){const cs=blockCats(b);
    if(catSel==='mula-bhashya'?!(cs.has('mula')||cs.has('bhashya')):(catSel&&!cs.has(catSel)))return false;
    if(grpSel&&!cs.has(grpSel))return false;}
  const t=IDX.texts[b.t];if(!t)return true;
  for(const el of document.querySelectorAll('#filters [data-k]')){const val=el.value.trim();if(!val)continue;
-   const k=el.dataset.k,f=t.fields.find(x=>x.k===k),cv=b.c[k];
+   const k=el.dataset.k,f=t.fields.find(x=>x.k===k),cv=b.c[k];if(!f)continue;
    if(f.type==='vrange'){const v=+val;if(!(Array.isArray(cv)&&cv[0]!=null&&cv[0]<=v&&cv[1]>=v))return false;}
    else if(f.type==='enum'){if(cv!==val)return false;}
    else if(f.type==='int'){if(cv!=+val)return false;}
    else{if(String(cv)!==val)return false;}} return true;}
 function locStr(b){const t=IDX.texts[b.t],parts=[];
- if(!textSel.value)parts.push('<b>'+t.title.replace(/\s*\([^()]*\)\s*$/,'').trim()+'</b>');   // drop only a TRAILING (author): keeps "· commentary" in the name
- for(const f of t.fields){let cv=b.c[f.k];if(cv==null||cv==='')continue;
+ // the text-first layer name of the menu ("Gītā · Bhāṣyārka"), unless the search is restricted to that one layer; an index the
+ // menu doesn't know keeps its title minus a TRAILING (author) — keeps "· commentary" in the name
+ const lay=tpLayerOf(b);
+ if(!(TP_SEL.size===1&&lay&&TP_SEL.has(lay.key)))parts.push('<b>'+esc(lay?lay.full:t.title.replace(/\s*\([^()]*\)\s*$/,'').trim())+'</b>');
+ for(const f of t.fields){let cv=b.c[f.k];if(cv==null||cv==='')continue;if(f.k==='section'&&lay&&lay.sec)continue;
    if(f.type==='vrange')cv=Array.isArray(cv)?(cv[0]===cv[1]?cv[0]:cv[0]+'-'+cv[1]):cv;
    if(f.type==='enum')cv=(f.values[cv]||cv);parts.push(`${fieldLabel(f)} <b>${cv}</b>`);}
  return parts.join(' · ');}
@@ -551,7 +777,7 @@ function renderHit(b,possible,useEx){
  const badge=possible?'<span class="possible-badge">possible</span>':'';
  let star='';
  if(window.VVStore){
-  const ref=svRef(b), title=((IDX.texts[b.t]||{}).title||b.t)+(ref!=null?' '+ref:''), plain=rawSnip.split(SS.M1).join('').split(SS.M2).join('').trim();
+  const ref=svRef(b), lay=tpLayerOf(b), title=(lay?lay.full:((IDX.texts[b.t]||{}).title||b.t))+(ref!=null?' '+ref:''), plain=rawSnip.split(SS.M1).join('').split(SS.M2).join('').trim();
   const rec={url:svU||(src&&src.url)||(ext&&ext.url)||searchUrl(),title,ref:ref!=null?String(ref):'',excerpt:plain.length>300?plain.slice(0,300)+'…':plain,src:'search',query:document.getElementById('q').value.trim()};
   const i=HITS.push(rec)-1, on=BMSET?BMSET.has(bmKey(rec.url,rec.excerpt)):!!VVStore.bookmarks.find(rec.url,rec.excerpt);
   star=`<button class="star${on?' on':''}" data-i="${i}" title="${on?'bookmarked — click to file in a collection or remove':'bookmark this passage (★ My library)'}">${on?'★':'☆'}</button>`;
@@ -603,7 +829,7 @@ function bmKey(url,excerpt){let u=url;try{u=new URL(url,location.href).href;}cat
 function bmSet(){if(!window.VVStore)return null;try{return new Set(VVStore.bookmarks.list().map(b=>bmKey(b.url,b.excerpt)));}catch(e){return null;}}
 
 // ===================== URL state · search history (#4) · ☆ bookmarks (#7) — 2026-10-11 =====================
-// URL: ?q=…&t=<text>&g=<texts group>&cat=<layer>&mode=<mode>&np=1 (possible matches off)&f.<field>=<value> — a search is a
+// URL: ?q=…&t=<layer keys, comma-separated: index id or id:section; an old single index id still works>&g=<texts group>&cat=<layer>&mode=<mode>&np=1 (possible matches off)&f.<field>=<value> — a search is a
 // shareable/bookmarkable link; on load the page restores it and runs. History + bookmarks live in vv-store.js
 // (this browser only; shared with every same-origin site, so the academy's ★ library sees them).
 const CAT_LABEL={mula:'mūlam',bhashya:'bhāṣyam','mula-bhashya':'mūlam + bhāṣyam',tika:'ṭīkās'};
@@ -612,7 +838,10 @@ const MODE_LABEL={cooccur:'same sentence',exact:'exact'};
 function getState(){
  const f={};document.querySelectorAll('#filters [data-k]').forEach(el=>{if(el.value!=='')f[el.dataset.k]=el.value;});
  const st={q:document.getElementById('q').value.trim()};
- if(textSel.value)st.t=textSel.value;
+ if(TP_SEL.size){   // a LIST of layer keys since 2026-12-06 (was one index id); an index ticked in full is written as its id (short links, = old ?t=)
+   const t=[],done=new Set();for(const l of TP.layers){if(!TP_SEL.has(l.key)||done.has(l.id))continue;
+     const all=TP.layers.filter(x=>x.id===l.id);if(l.sec&&all.length>1&&all.every(x=>TP_SEL.has(x.key))){t.push(l.id);done.add(l.id);}else t.push(l.key);}
+   st.t=t;}
  const cat=document.getElementById('category').value;if(cat)st.cat=cat;
  const g=document.getElementById('group').value;if(g)st.g=g;
  const mode=document.getElementById('mode').value;if(mode!=='sandhi')st.mode=mode;
@@ -622,19 +851,21 @@ function getState(){
  return st;
 }
 function stateToParams(st){
- const p=new URLSearchParams();if(st.q)p.set('q',st.q);if(st.t)p.set('t',st.t);if(st.g)p.set('g',st.g);if(st.cat)p.set('cat',st.cat);if(st.mode)p.set('mode',st.mode);if(st.np)p.set('np','1');
+ const p=new URLSearchParams();if(st.q)p.set('q',st.q);if(st.t&&st.t.length)p.set('t',[].concat(st.t).join(','));if(st.g)p.set('g',st.g);if(st.cat)p.set('cat',st.cat);if(st.mode)p.set('mode',st.mode);if(st.np)p.set('np','1');
  for(const k in(st.f||{}))p.set('f.'+k,st.f[k]);return p;
 }
 function paramsToState(p){
- const st={q:p.get('q')||''};if(p.get('t'))st.t=p.get('t');if(p.get('g'))st.g=p.get('g');if(p.get('cat'))st.cat=p.get('cat');
+ const st={q:p.get('q')||''};if(p.get('t'))st.t=p.get('t').split(',').filter(Boolean);if(p.get('g'))st.g=p.get('g');if(p.get('cat'))st.cat=p.get('cat');
  if(GRP_LABEL[st.cat]&&!st.g){st.g=st.cat;delete st.cat;}   // links from before the Texts/Layer split (2026-10-17): ?cat=prakarana → ?g=prakarana
  if(p.get('mode'))st.mode=p.get('mode');if(p.get('np'))st.np=1;
  const f={};for(const[k,v]of p.entries())if(k.startsWith('f.'))f[k.slice(2)]=v;if(Object.keys(f).length)st.f=f;return st;
 }
 function applyState(st){   // set every control from a state; does NOT run
  if(GRP_LABEL[st.cat]&&!st.g){st={...st,g:st.cat};delete st.cat;}   // saved history from before the Texts/Layer split
+ st=tpLegacy(st);   // the combined Gītā entry's Ānandagiri → anandagiri-gita
  const q=document.getElementById('q');q.value=st.q||'';document.getElementById('prev').textContent=SS.toDeva(q.value);
- textSel.value=(st.t&&IDX.texts[st.t])?st.t:'';buildFilters();
+ document.getElementById('filters').innerHTML='';   // a restored state brings its OWN field values (buildFilters otherwise keeps the current ones)
+ TP_SEL.clear();TP_WANT=st.t||null;for(const k of tpExpand(st.t))TP_SEL.add(k);tpCompile();tpSummary();if(!tpPanel.hidden)tpRender();buildFilters();   // st.t: list of layer keys, or (old links/history) one index id — a whole index = all its layers
  for(const k in(st.f||{})){const el=document.querySelector(`#filters [data-k="${CSS.escape(k)}"]`);if(el)el.value=st.f[k];}
  const cat=document.getElementById('category');cat.value=st.cat&&cat.querySelector(`option[value="${CSS.escape(st.cat)}"]`)?st.cat:'';
  const grp=document.getElementById('group');grp.value=st.g&&grp.querySelector(`option[value="${CSS.escape(st.g)}"]`)?st.g:'';
@@ -645,7 +876,7 @@ function applyState(st){   // set every control from a state; does NOT run
 function searchUrl(){const p=stateToParams(getState()).toString();return location.href.split(/[?#]/)[0]+(p?'?'+p:'');}
 function saveUrlState(raw){try{history.replaceState(null,'',raw?searchUrl():location.pathname);}catch(e){}}
 function stateLabel(st){   // compact human label of the filters, e.g. "Kena-bhāṣya · ṭīkās · exact"
- const bits=[];if(st.t)bits.push((IDX.texts[st.t]||{}).title||st.t);if(st.g)bits.push(GRP_LABEL[st.g]||st.g);if(st.cat)bits.push(CAT_LABEL[st.cat]||st.cat);if(st.mode)bits.push(MODE_LABEL[st.mode]||st.mode);
+ const bits=[];if(st.t&&st.t.length){const ls=tpExpand(st.t).map(k=>TP.byKey.get(k).full);bits.push(ls.length>2?ls[0]+' + '+(ls.length-1)+' more':ls.join(' + '));}if(st.g)bits.push(GRP_LABEL[st.g]||st.g);if(st.cat)bits.push(CAT_LABEL[st.cat]||st.cat);if(st.mode)bits.push(MODE_LABEL[st.mode]||st.mode);
  for(const k in(st.f||{}))bits.push(k+'='+st.f[k]);if(st.np)bits.push('no possible');return bits.join(' · ');
 }
 // history: an explicit search (Enter / button / history pick) is recorded at once; a filter change is recorded once the
@@ -733,7 +964,8 @@ const LOAD={ready:false,got:0,total:1,slots:[],pct(){return Math.floor(100*this.
 let rerunT=null;
 const NQ=[];   // shards waiting for idle pre-normalization
 function onShard(sl){   // a shard landed: rebuild B in index order; re-run the current query (debounced) so hits fill in
- B.length=0;for(const x of LOAD.slots)if(x)for(const b of x)B.push(b);
+ B.length=0;for(const x of LOAD.slots)if(x)for(const b of x)if(!retired(b))B.push(b);
+ if(tpBuild()){if(TP_WANT&&!TP_SEL.size)for(const k of tpExpand(TP_WANT))TP_SEL.add(k);tpCompile();tpSummary();if(!tpPanel.hidden)tpRender();buildFilters();}   // new text ids (file:// bundle) → menu
  if(sl){NQ.push(sl);idleNorm();}
  const st=document.getElementById('status'), q=document.getElementById('q').value.trim(), ran=document.getElementById('results').dataset.ran;
  if(q&&ran){clearTimeout(rerunT);rerunT=setTimeout(()=>run('rerun'),LOAD.ready?0:400);return;}
