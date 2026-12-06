@@ -88,6 +88,10 @@
  .colpop .cnew button,.colpop .cfoot button{font-size:12px;padding:3px 8px;border:1px solid #bbb;border-radius:4px;background:#faf9f7;cursor:pointer}
  .colpop .cfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
  .colpop .crm{color:#b91c1c;cursor:pointer;font-size:12px}
+ /* offline (2026-12-06): only the shards on this device are searched; the rest are greyed in the Text list */
+ #offl{margin:10px 18px 0;padding:7px 12px;border:1px solid var(--possbd);background:var(--possbg);border-radius:7px;font-size:14px;color:var(--strong)}
+ #offl[hidden]{display:none} #offl a{color:var(--accent)}
+ #tpList label.na{opacity:.45;cursor:not-allowed} #tpList label.na:hover{background:none}
 </style></head><body>
 <header><a class="vvbrand" id="vvBrand" href="#" data-vv-brand title="अध्ययन-सहकारी — Home"><span class="bt bf">अध्ययन-सहकारी</span><span class="bt bs">अध्य·सहकारी</span><img id="vvBrandLogo" alt="" aria-hidden="true"></a><h1>Sanskrit Search <small>— ITRANS or Devanāgarī; orthography-, space- & sandhi-tolerant</small></h1><a class="lib" id="libLink" href="https://constrainedrandomvar.github.io/vedantic-vyakarana-academy/library.html" target="_blank" rel="noopener" title="your bookmarks, collections and notes (kept in this browser only)">★ My library</a></header>
 <div class="bar">
@@ -123,6 +127,7 @@
  <div id="filters"></div>
  <div class="note">Devanāgarī preview: <span id="prev" style="font-size:17px"></span></div>
 </div>
+<div id="offl" role="status" hidden></div>
 <div id="status">loading…</div>
 <div id="results"></div>
 
@@ -213,6 +218,9 @@ function tpKeys(x){const s=String(x||'').normalize('NFC'),R=[s,s.toLowerCase()].
  return [...new Set(R.filter(r=>r[1]===m).map(r=>r[0]))].filter(k=>k.replace(/\|/g,''));}
 // ---- the menu model, built from the indexes actually present ----
 let TP={layers:[],byKey:new Map(),groups:[],ids:''};
+// OFFLINE (2026-12-06): NA = index ids whose shard is not on this device (offline) or failed to load — greyed + disabled in the list
+const NA=new Set();let OFFMODE=false;
+function naAttr(l){return NA.has(l.id)?` class="na" title="${OFFMODE?'not saved on this device — on its reading page, while online: ☰ → ⤓ Save this text for offline, with «Search within this text»':'could not be loaded — reload to retry'}"`:'';}
 const TP_SEL=new Set();   // ticked layer keys; empty = all texts
 let TP_WANT=null;          // the restored state's t, re-applied once the texts arrive (file:// bundle: no manifest at load)
 function tpBuild(){
@@ -281,13 +289,14 @@ function tpRender(){
    if(G.s!==curS){curS=G.s;html+=`<div class="tps" role="presentation">${esc(G.s)}</div>`;}
    const on=G.layers.filter(l=>TP_SEL.has(l.key)).length;
    if(G.layers.length===1){const l=G.layers[0];shown++;
-     html+=`<div class="tpg"><label><input type="checkbox" data-k="${esc(l.key)}"${TP_SEL.has(l.key)?' checked':''}> <span>${esc(l.full)}</span></label></div>`;return;}
+     html+=`<div class="tpg"><label${naAttr(l)}><input type="checkbox" data-k="${esc(l.key)}"${TP_SEL.has(l.key)?' checked':''}${NA.has(l.id)?' disabled':''}> <span>${esc(l.full)}</span></label></div>`;return;}
    // the group's box ticks ALL its layers (tri-state) — shown only when the whole group is listed; when the filter matched only some
    // of its layers the heading is plain text, so one tick can't reach layers the reader doesn't see
-   const head=L.length===G.layers.length?`<label><input type="checkbox" data-g="${gi}"${on===G.layers.length?' checked':''} aria-label="${esc(G.g)} — all ${G.layers.length} layers"> <span>${esc(G.g)}</span><span class="cnt">${on?on+' / ':''}${G.layers.length}</span></label>`
+   const gna=G.layers.every(l=>NA.has(l.id));
+   const head=L.length===G.layers.length?`<label${gna?naAttr(G.layers[0]):''}><input type="checkbox" data-g="${gi}"${on===G.layers.length?' checked':''}${gna?' disabled':''} aria-label="${esc(G.g)} — all ${G.layers.length} layers"> <span>${esc(G.g)}</span><span class="cnt">${on?on+' / ':''}${G.layers.length}</span></label>`
      :`<label class="gh" aria-hidden="true"><span>${esc(G.g)}</span><span class="cnt">${on?on+' / ':''}${G.layers.length}</span></label>`;
    html+=`<div class="tpg" role="group" aria-label="${esc(G.g)}">${head}<div class="tpl">`+
-     L.map(l=>{shown++;return `<label><input type="checkbox" data-k="${esc(l.key)}"${TP_SEL.has(l.key)?' checked':''}> <span>${esc(l.full)}</span></label>`;}).join('')+`</div></div>`;
+     L.map(l=>{shown++;return `<label${naAttr(l)}><input type="checkbox" data-k="${esc(l.key)}"${TP_SEL.has(l.key)?' checked':''}${NA.has(l.id)?' disabled':''}> <span>${esc(l.full)}</span></label>`;}).join('')+`</div></div>`;
  });
  tpList.innerHTML=html||`<div class="none">nothing matches “${esc(q)}”</div>`;
  tpList.querySelectorAll('input[data-g]').forEach(el=>{const G=TP.groups[+el.dataset.g],on=G.layers.filter(l=>TP_SEL.has(l.key)).length;el.indeterminate=on>0&&on<G.layers.length;});
@@ -297,12 +306,12 @@ let tpRunT=null;
 function tpChanged(){TP_WANT=null;tpCompile();tpSummary();tpRender();buildFilters();clearTimeout(tpRunT);tpRunT=setTimeout(run,250);}
 tpList.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.k){el.checked?TP_SEL.add(el.dataset.k):TP_SEL.delete(el.dataset.k);}
- else if(el.dataset.g!=null){const G=TP.groups[+el.dataset.g],all=G.layers.every(l=>TP_SEL.has(l.key));for(const l of G.layers)all?TP_SEL.delete(l.key):TP_SEL.add(l.key);}
+ else if(el.dataset.g!=null){const G=TP.groups[+el.dataset.g],L=G.layers.filter(l=>!NA.has(l.id)),all=L.every(l=>TP_SEL.has(l.key));for(const l of L)all?TP_SEL.delete(l.key):TP_SEL.add(l.key);}
  const keep=el.dataset.k?`[data-k="${CSS.escape(el.dataset.k)}"]`:`[data-g="${el.dataset.g}"]`;
  tpChanged();const again=tpList.querySelector('input'+keep);if(again)again.focus();});
 tpPanel.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.act;if(!a)return;
  if(a==='clear'){TP_SEL.clear();tpChanged();tpFilter.focus();}
- else if(a==='shown'){tpList.querySelectorAll('input[data-k]').forEach(el=>TP_SEL.add(el.dataset.k));tpChanged();}
+ else if(a==='shown'){tpList.querySelectorAll('input[data-k]:not(:disabled)').forEach(el=>TP_SEL.add(el.dataset.k));tpChanged();}
  else if(a==='done')tpClose(true);});
 function tpOpen(){tpBuild();tpRender();tpPanel.hidden=false;tpBtn.setAttribute('aria-expanded','true');tpFilter.focus();tpFilter.select();}
 function tpClose(focusBtn){if(tpPanel.hidden)return;tpPanel.hidden=true;tpBtn.setAttribute('aria-expanded','false');if(focusBtn)tpBtn.focus();}
@@ -969,7 +978,7 @@ function onShard(sl){   // a shard landed: rebuild B in index order; re-run the 
  if(sl){NQ.push(sl);idleNorm();}
  const st=document.getElementById('status'), q=document.getElementById('q').value.trim(), ran=document.getElementById('results').dataset.ran;
  if(q&&ran){clearTimeout(rerunT);rerunT=setTimeout(()=>run('rerun'),LOAD.ready?0:400);return;}
- st.textContent=LOAD.ready?`ready — ${B.length.toLocaleString()} blocks across ${Object.keys(IDX.texts).length} texts. Type to search.`
+ st.textContent=LOAD.ready?`ready — ${B.length.toLocaleString()} blocks across ${Object.keys(IDX.texts).filter(t=>!NA.has(t)).length} texts. Type to search.`
    :`loading the index — ${LOAD.pct()}% (${B.length.toLocaleString()} blocks so far; you can search already)`;
 }
 let normBusy=false;
@@ -986,13 +995,34 @@ async function loadIndex(){
  if(location.protocol==='file:'||!sh.length){   // local double-click: no fetch() → the one-file bundle
    await loadScript('index_data.js');const d=window.SEARCH_INDEX;for(let i=1;i<=(d.parts||0);i++)await loadScript('index_data-'+i+'.js');Object.assign(IDX.texts,d.texts);LOAD.slots=[d.blocks];LOAD.got=LOAD.total=1;LOAD.ready=true;onShard(d.blocks);return;
  }
- LOAD.total=sh.reduce((a,x)=>a+x.b,0);LOAD.slots=new Array(sh.length);let next=0;
- const worker=async()=>{while(next<sh.length){const i=next++;
-   let r;for(let a=0;a<3;a++){try{r=await fetch(sh[i].f);if(r.ok)break;}catch(e){}await new Promise(z=>setTimeout(z,800*(a+1)));}
-   if(!r||!r.ok)throw new Error(sh[i].f);
+ // offline (2026-12-06): load only the shards on this device — saved with a text on a reading site («Search within this text»), or
+ // kept from an earlier visit (the sw's data cache); the rest are listed in NA (greyed in the Text list) and named in the #offl line
+ let todo=sh.map((x,i)=>i);
+ if(!navigator.onLine&&window.caches){OFFMODE=true;
+   const have=await Promise.all(sh.map(x=>caches.match(new URL(x.f,location.href).href).then(r=>!!r,()=>false)));
+   for(const i of todo)if(!have[i])NA.add(shardId(sh[i].f));todo=todo.filter(i=>have[i]);offlShow();}
+ LOAD.total=todo.reduce((a,i)=>a+sh[i].b,0)||1;LOAD.slots=new Array(sh.length);let next=0;const failed=[];
+ const worker=async()=>{while(next<todo.length){const i=todo[next++];
+   let r;for(let a=0;a<(OFFMODE?1:3);a++){try{r=await fetch(sh[i].f);if(r.ok)break;}catch(e){}if(!navigator.onLine)OFFMODE=true;if(OFFMODE)break;await new Promise(z=>setTimeout(z,800*(a+1)));}
+   if(!r||!r.ok){failed.push(sh[i].f);NA.add(shardId(sh[i].f));LOAD.got+=sh[i].b;continue;}   // one missing shard never stops the others
    const d=await r.json();Object.assign(IDX.texts,d.texts);LOAD.slots[i]=d.blocks;LOAD.got+=sh[i].b;if(LOAD.got>=LOAD.total)LOAD.ready=true;onShard(d.blocks);}};
  await Promise.all(Array.from({length:6},worker));if(!LOAD.ready){LOAD.ready=true;onShard();}
+ offlShow();
+ if(failed.length&&!OFFMODE)throw new Error(failed[0]);
 }
+function shardId(f){return f.replace(/^shards\//,'').replace(/\.[0-9a-f]{10}\.json$/,'');}
+// the one line that says what an offline search covers; the Text list greys what isn't on the device
+function offlShow(){const el=document.getElementById('offl');
+ if(!OFFMODE&&!NA.size){el.hidden=true;return;}
+ tpBuild();const names=[];for(const G of TP.groups)if(G.layers.some(l=>!NA.has(l.id))&&!names.includes(G.g))names.push(G.g);
+ el.innerHTML=!OFFMODE?`⚠ ${NA.size} part${NA.size===1?'':'s'} of the index could not be loaded (greyed in the Text list) — <a href="#" data-reload>reload</a> to retry.`
+   :!NA.size?'<b>Offline:</b> every text’s index is on this device — searching all texts.'
+   :names.length?`<b>Offline:</b> searching your ${names.length} saved text${names.length===1?'':'s'} (${names.map(esc).join(', ')}). The others are greyed in the Text list.`
+   :'<b>Offline:</b> no text’s search index is saved on this device. On a reading page, while online: ☰ → ⤓ Save this text for offline, with «Search within this text» ticked.';
+ if(OFFMODE&&navigator.onLine)el.innerHTML+=' Back online — <a href="#" data-reload>reload</a> to search all texts.';
+ el.hidden=false;tpSummary();if(!tpPanel.hidden)tpRender();}
+document.getElementById('offl').addEventListener('click',e=>{if(e.target.closest('[data-reload]')){e.preventDefault();location.reload();}});
+addEventListener('online',()=>{if(OFFMODE)offlShow();});
 loadIndex().catch(e=>{document.getElementById('status').textContent=`⚠ part of the index failed to load (${e.message}) — results may be incomplete; reload to retry.`;LOAD.ready=true;});
 if(location.search){const st=paramsToState(new URLSearchParams(location.search));if(st.q){applyState(st);run(true);}}
 // Offline + instant repeat loads: the service worker reactively caches whatever's fetched (the
