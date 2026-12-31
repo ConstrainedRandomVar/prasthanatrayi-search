@@ -131,8 +131,8 @@
 <div id="status">loading…</div>
 <div id="results"></div>
 
-<script src="index_manifest.67faa865ee.js"></script>
-<script src="svadhyaya-refidx.c6c156331b.js"></script>
+<script src="index_manifest.031f8bd47a.js"></script>
+<script src="svadhyaya-refidx.cdc74548e8.js"></script>
 <script src="lib/sanskrit-search.js"></script>
 <script src="lib/sv-links.js"></script>
 <script src="vv-store.js"></script>
@@ -195,6 +195,7 @@ const TEXT_GROUPS=[
   {g:'Advaita-makaranda',a:'अद्वैतमकरन्द advaitamakaranda',L:[['advaita-makaranda','Advaita-makaranda (with Rasābhivyañjikā)']]},
   {g:'Ramaṇa-hṛdayam',a:'रमणहृदयम् ramanahridayam ramana hridayam revelation',L:[['ramana-hridayam','Śrī Ramaṇa-hṛdayam (Lakshmana Sarma)']]},
   {g:'Ramaṇa-paravidyopaniṣad',a:'रमणपरविद्योपनिषत् परविद्या ramanaparavidyopanishad ramana paravidya paravidyopanishad guru ramana vachana',L:[['ramana-paravidya','Śrī Ramaṇa-paravidyopaniṣad (Lakshmana Sarma)']]},
+  {g:'Advaita Bodha Dīpikā',a:'advaita bodha dipika deepika अद्वैतबोधदीपिका karapatra lamp of non-dual knowledge english',L:[['advaita-bodha-dipika','Advaita Bodha Dīpikā (English)']]},
   {g:'Devīkālottara',a:'देवीकालोत्तरम् देवीकालोत्तरागम devikalottara devikalottaragama devi kalottara jnanachara',L:[['devikalottara','Devīkālottaram (jñānācāra)']]},
   {g:'Ātma-sākṣātkāra',a:'आत्मसाक्षात्कारप्रकरणम् सर्वज्ञानोत्तर atmasakshatkara atma sakshatkara sarvajnanottara',L:[['atma-sakshatkara','Ātma-sākṣātkāra-prakaraṇam (Sarvajñānottara)']]},
   {g:'Aruṇācala-pañcaratnam',a:'अरुणाचलपञ्चरत्नम् arunachala pancharatnam',L:[['arunachala-pancharatna','Aruṇācala-pañcaratnam (with vārttika)']]},
@@ -374,7 +375,7 @@ document.getElementById('q').addEventListener('keydown',onQKey);
 //                   commentaries comment on the Gītā itself → bhāṣyam. Vārtika texts and monographs have no layer (all layers only).
 // "prakarana" matches the site's own grouping (whole-text; its layers also count under Layer, see blockCats).
 const TIKA_PREFIX='anandagiri-';
-const PRAKARANA_TEXTS=new Set(['hastamalakiya-bhashya','shatashloki','sarvavedantasiddhantasarasangraha','vivekacudamani','panchadashi-ramkrishna','dakshinamurti-stotra','siddhantabindu','naishkarmyasiddhi','vicharasagara','anubhutiprakasha','upadeshasahasri','vedantasara','advaita-makaranda','ramana-hridayam','ramana-paravidya','devikalottara','atma-sakshatkara','arunachala-pancharatna','atmabodha','upadesha-saram','saddarshanam','drigdrishyaviveka','ramanagita']);
+const PRAKARANA_TEXTS=new Set(['hastamalakiya-bhashya','shatashloki','sarvavedantasiddhantasarasangraha','vivekacudamani','panchadashi-ramkrishna','dakshinamurti-stotra','siddhantabindu','naishkarmyasiddhi','vicharasagara','anubhutiprakasha','upadeshasahasri','vedantasara','advaita-makaranda','ramana-hridayam','ramana-paravidya','devikalottara','atma-sakshatkara','advaita-bodha-dipika','arunachala-pancharatna','atmabodha','upadesha-saram','saddarshanam','drigdrishyaviveka','ramanagita']);
 // Vārtika-genre works (verse expositions of a bhāṣya). Previously bucketless ("only under all
 // texts"); now a category of their own. brihad-/taittiriya-vartika are indexed from advaitasharada;
 // brihadaranyaka-vartika-sara (Vidyāraṇya) is self-hosted from OCR.
@@ -422,8 +423,8 @@ function svadhyayaLink(b,matchedText,ctx){   // ctx = SVLinks.hlCtx(snippet) →
  const aref=hit.ref||ref;                                  // the anchor actually used (Māṇḍūkya '3.2' → '3.2 · kārikā')
  // ?hl=<term> → the reading view's own highlighter (sync.js) reveals the सन्धि layer + highlights the match
  // (robust to सन्धि/पद layer + saved mode, unlike a browser :~:text= fragment); #v-<ref> scrolls to the verse.
- // the निबन्धाः pages (In-depth studies) are academy-only — prod doesn't carry them (Harsha 2026-10-21 #9; site-profiles exclude)
- let url=`${/^reading-(prapancha-mithyatva|vrk-gita-upanishads)\.html$/.test(hit.file)?SVADHYAYA_BASE:svBase()}${hit.file}`;
+ // academy-only pages — prod doesn't carry them (site-profiles exclude): the निबन्धाः (In-depth studies, Harsha 2026-10-21 #9) and the Advaita Bodha Dīpikā (Harsha 2026-12-31)
+ let url=`${/^reading-(prapancha-mithyatva|vrk-gita-upanishads|abd)\.html$/.test(hit.file)?SVADHYAYA_BASE:svBase()}${hit.file}`;
  if(matchedText)url+=`?hl=${encodeURIComponent(matchedText.trim())}`+(ctx||'');
  const side=SV_SIDE[b.t]||(SV_SECTION_SIDE[b.t]||{})[b.c.section];
  if(matchedText&&side)url+=`&side=${side}`+(b.c.tk?`&vk=${encodeURIComponent(b.c.tk)}`:'');
