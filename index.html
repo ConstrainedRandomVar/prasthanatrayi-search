@@ -131,8 +131,8 @@
 <div id="status">loading…</div>
 <div id="results"></div>
 
-<script src="index_manifest.031f8bd47a.js"></script>
-<script src="svadhyaya-refidx.cdc74548e8.js"></script>
+<script src="index_manifest.a7e7849499.js"></script>
+<script src="svadhyaya-refidx.329ff1239f.js"></script>
 <script src="lib/sanskrit-search.js"></script>
 <script src="lib/sv-links.js"></script>
 <script src="vv-store.js"></script>
@@ -170,6 +170,7 @@ const TEXT_GROUPS=[
   {g:'Bṛhadāraṇyaka',a:'बृहदारण्यकोपनिषत् brihadaranyaka brhadaranyaka brha',L:[['brihad-bhashya','bhāṣya'],['anandagiri-brihad','Ānandagiri'],['brihad-vartika','vārttika (Sureśvara)'],['brihad-vartika-tika','Śāstraprakāśikā (Ānandagiri on the vārttika)'],['brihadaranyaka-vartika-sara','Vārttika-sāra (Vidyāraṇya) · Laghusaṅgraha'],['mitakshara-brihad','Mitākṣarā']]},
   {g:'Śvetāśvatara',a:'श्वेताश्वतरोपनिषत् shvetashvatara svetasvatara',L:[['shvetashvatara-bhashya','bhāṣya']]},
   {g:'Kaivalya',a:'कैवल्योपनिषत् kaivalya',L:[['kaivalya','mūla'],['dipika-kaivalya','Dīpikā (Śaṅkarānanda)']]},
+  {g:'Mahānārāyaṇa',a:'महानारायणोपनिषत् याज्ञिकी mahanarayana mahaanaaraayana yajniki sayana',L:[['mahanarayana-bhashya','mūla + bhāṣya (Sāyaṇa)']]},
  ]},
  {s:'Bhagavad-gītā',groups:[
   {g:'Gītā',a:'भगवद्गीता गीता bhagavadgita bhagavad gita',L:[['bg-bhashya:mula','mūla'],['bg-bhashya:bhashya','bhāṣya'],['anandagiri-gita','Ānandagiri'],
@@ -387,7 +388,7 @@ const SELF_TIKA_TEXTS=new Set(['brihad-vartika-tika','vaiyasika-nyayamala','nyay
 // it — every anandagiri-* text, the vārttikas (+ vārtikasāra, Śāstraprakāśikā), Nyāyanirṇaya, the Vaiyāsika-nyāya-mālā; bg-bhashya
 // carries the Gītā mūla + Bhāṣyārka-prakāśa + Anubhūtisvarūpa. NOT Madhusūdana/Śrīdhara/Nīlakaṇṭha (→ "other bhāṣyas").
 const PRASTHANA_TEXTS=new Set(['isha-bhashya','kena-pada-bhashya','kena-vakya-bhashya','katha-bhashya','prashna-bhashya','mundaka-bhashya',
- 'mandukya-bhashya','taittiriya-bhashya','aitareya-bhashya','chandogya-bhashya','brihad-bhashya','bg-bhashya','brahmasutra-bhashya','shvetashvatara-bhashya','kaivalya',
+ 'mandukya-bhashya','taittiriya-bhashya','aitareya-bhashya','chandogya-bhashya','brihad-bhashya','bg-bhashya','brahmasutra-bhashya','shvetashvatara-bhashya','kaivalya','mahanarayana-bhashya',
  'brihad-vartika','taittiriya-vartika','brihadaranyaka-vartika-sara','brihad-vartika-tika','nyayanirnaya','vaiyasika-nyayamala','vanamala-taittiriya','abhinava-chandogya','ratnaprabha','purnanandi']);
 // Maṇiprabhā (8 Upaniṣads) + Mitākṣarā (Chāndogya, Bṛhad): commentaries on the Upaniṣad itself, not on Śaṅkara (2026-11-07) — like Śrīdhara on
 // the Gītā → layer bhāṣyam, group 'other bhāṣyas'
